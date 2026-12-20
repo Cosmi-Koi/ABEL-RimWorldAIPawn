@@ -63,11 +63,26 @@ Her personality is `personality.txt`. Rewrite it and your pawn becomes someone e
 
 - **RimWorld 1.7**
 - **[Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)**
-- **A local model server**: [LM Studio](https://lmstudio.ai) or [Ollama](https://ollama.com).
-  A 9B model at Q4 with 8192 context needs a GPU with about **8 GB of VRAM**.
+- **A local model server**: [LM Studio](https://lmstudio.ai) or [Ollama](https://ollama.com), with a 9B model (see below).
 - Optional, used when present: Combat Extended (ammo, smoke), EdB Prepare Carefully (partner),
   Vanilla Temperature Expanded (AC), RimCities (respects the towns' land). Everything else falls back to vanilla.
 - **[Mods that work with it](COMPATIBILITY.md)**: the 125 mods Abel's game runs with, with Workshop links.
+
+### Graphics card (VRAM)
+
+|  | VRAM | Model | Context |
+|---|---|---|---|
+| **Recommended** | 8 GB | 9B at **Q4_K_M** | 8192 |
+| **Minimum** | 6 GB | 9B at about **3.5 bits** (IQ3_M or Q3_K_M) | 6144 |
+
+On 6 GB:
+
+- RimWorld uses the same card, so part of the model may move to the CPU. She still plays, just more slowly
+  (answers in about 10–20 seconds instead of 5–7). Food, fights, wounds and fire are handled by the mod's code,
+  so slow answers do not put her in danger.
+- In LM Studio turn on **Flash Attention** and set the **KV cache to Q8_0**: it halves the memory the context needs.
+- At 3.5 bits her voice gets a little flatter and broken answers happen more often (the mod rescues most of them).
+- **Smaller than 3.5 bits has not been tried.** It may work, but expect a weaker character and more broken answers.
 
 ## Setup
 
