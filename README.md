@@ -103,4 +103,4 @@ dotnet build -c Release -p:RimWorldDir="D:/Games/RimWorld/" -p:HarmonyDll="D:/pa
 - Built and played on one heavily modded game (about 120 mods), and run on a plain game (Harmony + Core only) without errors.
   Newer features (the "Tell her..." button, furniture, zones, mercy for downed enemies) have only been played briefly.
 
-Author: Peem
+Author: Cosmi-Koi

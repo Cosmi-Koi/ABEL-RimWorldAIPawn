@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>AI Pawn (Local LLM)</name>
-  <author>Peem</author>
+  <author>Cosmi-Koi</author>
   <packageId>peem.aipawn.localllm</packageId>
   <supportedVersions>
     <li>1.7</li>

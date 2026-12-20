@@ -1918,7 +1918,7 @@ namespace AIPawn
                 if (!MyBuildings().Any(b => b is Building_ResearchBench)) return;
                 EnableWork("Research");
                 var rm = Find.ResearchManager;
-                if (rm == null || rm.GetProject() != null) return; // Peem already picked one
+                if (rm == null || rm.GetProject() != null) return; // the player already picked one
                 ResearchProjectDef pick = null;
                 foreach (var n in UsefulResearch)
                 {
