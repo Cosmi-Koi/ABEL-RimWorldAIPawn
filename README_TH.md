@@ -47,19 +47,37 @@
 - ที่ 3.5 บิต นิสัยและคำพูดจะจืดลงนิดหน่อย และคำตอบพังบ่อยขึ้น (ม็อดกู้คืนให้ได้เกือบหมด)
 - **เล็กกว่า 3.5 บิตยังไม่เคยลอง** อาจเล่นได้ แต่น้องอาจนิสัยจืดลงและตอบพังบ่อยขึ้น
 
-## ติดตั้ง
+## ลงม็อด
 
-1. เปิด LM Studio โหลดโมเดล 9B ตั้ง context 8192 แล้วกด Start Server
-2. ใส่โฟลเดอร์ `RimWorldAIPawn` ใน `RimWorld/Mods` แล้วเปิดม็อด (ให้อยู่ใต้ Harmony)
-3. Options > Mod settings > AI Pawn: เลือก preset > Find models > เลือกโมเดล > Test connection
-4. เริ่มเกมแบบมีตัวละคร 1 ตัว
-5. แก้ `personality.txt` ได้ตลอด
+1. **Harmony**: กด Subscribe [Harmony ใน Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
+2. **โหลดม็อด**: ในหน้า GitHub นี้ กดปุ่มสีเขียว **Code** > **Download ZIP**
+   ม็อดพร้อมเล่นเลย มีไฟล์ `1.7/Assemblies/AIPawn.dll` ที่คอมไพล์แล้วอยู่ข้างใน ไม่ต้องคอมไพล์เอง
+3. **แตกไฟล์ ZIP ลงในโฟลเดอร์ `Mods` ของ RimWorld** ใน Steam: คลิกขวาที่ RimWorld > *Manage* > *Browse local files*
+   แล้วเปิดโฟลเดอร์ `Mods` (ถ้าไม่มีให้สร้างใหม่)
+   - โฟลเดอร์จะชื่อประมาณ `ABEL-RimWorldAIPawn-main` ชื่ออะไรก็ได้ ไม่มีผล
+   - เช็กว่าโฟลเดอร์ `About` อยู่**ข้างในทันที** แบบนี้: `Mods/ABEL-RimWorldAIPawn-main/About/About.xml`
+     ถ้าเห็นซ้อนกันสองชั้น `ABEL-RimWorldAIPawn-main/ABEL-RimWorldAIPawn-main/About` ให้ย้ายโฟลเดอร์ข้างในขึ้นมาหนึ่งชั้น
+4. **เปิดม็อด**: เข้า RimWorld > *Mods* เปิด **AI Pawn (Local LLM)** แล้วลากไว้**ใต้ Harmony**
+   (ถ้าลงม็อดเยอะ ไว้ล่างสุดปลอดภัยที่สุด) แล้วรีสตาร์ทเกมตามที่เกมบอก
+
+**อัปเดตม็อด**: โหลด ZIP ใหม่แล้วแทนที่โฟลเดอร์เดิม ก่อนแทนที่ให้เก็บ `personality.txt` ที่แก้เอง
+(และ `keep_items.txt` หรือ `bring_partner.txt` ถ้าใช้อยู่) ไว้ก่อน แล้วค่อยใส่กลับ
+
+## ตั้งค่า
+
+1. เปิด LM Studio โหลดโมเดล 9B (ดูตารางการ์ดจอด้านบน) ตั้ง context 8192 แล้วกด Start Server
+   หรือใช้ **Ollama**: `ollama pull qwen3.5:9b` เปิด Ollama ไว้ แล้วกด *Preset: Ollama* ในหน้าตั้งค่า
+2. Options > Mod settings > AI Pawn: เลือก preset > Find models > เลือกโมเดล > Test connection
+3. เริ่มเกมแบบมีตัวละคร 1 ตัว ม็อดจะเลือกตัวละครให้เอง (หรือเลือกเองในหน้าตั้งค่า)
+4. แก้ `personality.txt` ได้ตลอด น้องอ่านใหม่ทุกครั้งที่ตัดสินใจ
 
 ### เรียกแฟนเข้าเกม (ถ้าต้องการ)
 
 1. เซฟตัวละครใน Prepare Carefully
 2. เขียนชื่อไฟล์ (ไม่ต้องมี `.pcc`) ลงใน `bring_partner.txt` ในโฟลเดอร์ม็อด
 3. โหลดเซฟ แฟนจะโผล่ใกล้บ้าน
+   แฟนเป็นเพศไหนก็ได้ ตามที่ตั้งไว้ในไฟล์ `.pcc` แต่ตัวละครของเราต้องมีรสนิยมที่เข้ากัน
+   (เช่น trait *Bisexual* หรือ *Gay*) ไม่อย่างนั้นตัวเกมเองอาจทำให้อยู่ด้วยกันไม่มีความสุข
 
 ### ทรัพยากรและไฟฟ้า
 

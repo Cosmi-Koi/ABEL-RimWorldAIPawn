@@ -22,6 +22,11 @@ namespace AIPawn
                 .Where(p => DownedEnemy(p) && (p.RaceProps.Humanlike || p.RaceProps.Animal) && p.Position.DistanceTo(pawn.Position) <= range && !p.Fogged())
                 .OrderBy(p => p.Position.DistanceTo(pawn.Position)).ToList();
 
+        // pronouns that follow the pawn's gender (women, men, and anyone the game gives no gender)
+        static string Subj(Pawn p) => p?.gender == Gender.Female ? "she" : p?.gender == Gender.Male ? "he" : "they";
+        static string Obj(Pawn p) => p?.gender == Gender.Female ? "her" : p?.gender == Gender.Male ? "him" : "them";
+        static string Poss(Pawn p) => p?.gender == Gender.Female ? "her" : p?.gender == Gender.Male ? "his" : "their";
+
         void DownedEnemyLines(List<string> list)
         {
             var downed = DownedEnemiesNear(45f).Where(p => p.RaceProps.Humanlike).Take(3).ToList();
@@ -29,7 +34,7 @@ namespace AIPawn
             bool fightOver = Enemies(pawn.Map, 25f).Count == 0;
             foreach (var p in downed)
                 list.Add(p.LabelShort + " (" + (p.Faction?.Name ?? "no faction") + ", enemy) lies DOWNED " + (int)p.Position.DistanceTo(pawn.Position) + " cells away." +
-                         (fightOver ? " Your call: finish_off " + p.LabelShort + ", or spare him (patch him up where he lies), or just leave him."
+                         (fightOver ? " Your call: finish_off " + p.LabelShort + ", or spare " + Obj(p) + " (patch " + Obj(p) + " up where " + Subj(p) + " lies), or just leave " + Obj(p) + "."
                                     : " Deal with the ones still fighting first."));
         }
 
@@ -63,7 +68,7 @@ namespace AIPawn
             try { needs = p.health.HasHediffsNeedingTend(false); } catch { }
             if (!needs)
             {
-                WriteLog("[mercy] " + p.LabelShort + " has nothing left to bandage: leaving him be");
+                WriteLog("[mercy] " + p.LabelShort + " has nothing left to bandage: leaving " + Obj(p) + " be");
                 Remember("let " + p.LabelShort + " live");
                 return ReleaseToVanilla();
             }
@@ -76,8 +81,8 @@ namespace AIPawn
             var j = med != null ? JobMaker.MakeJob(JobDefOf.TendPatient, p, med) : JobMaker.MakeJob(JobDefOf.TendPatient, p);
             if (med != null) j.count = 1;
             if (!Order(j)) return false;
-            WriteLog("[mercy] sparing " + p.LabelShort + ": patching up his wounds" + (med != null ? " with herbal medicine" : " with bare hands"));
-            Remember("spared " + p.LabelShort + " and patched him up");
+            WriteLog("[mercy] sparing " + p.LabelShort + ": patching up " + Poss(p) + " wounds" + (med != null ? " with herbal medicine" : " with bare hands"));
+            Remember("spared " + p.LabelShort + " and patched " + Obj(p) + " up");
             return true;
         }
 

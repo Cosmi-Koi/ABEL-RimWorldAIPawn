@@ -84,21 +84,38 @@ On 6 GB:
 - At 3.5 bits her voice gets a little flatter and broken answers happen more often (the mod rescues most of them).
 - **Smaller than 3.5 bits has not been tried.** It may work, but expect a weaker character and more broken answers.
 
+## Install
+
+1. **Harmony**: subscribe to [Harmony on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077).
+2. **Download the mod**: on this GitHub page press the green **Code** button > **Download ZIP**.
+   The mod is ready to play: the built `1.7/Assemblies/AIPawn.dll` is inside, nothing to compile.
+3. **Unzip it into RimWorld's `Mods` folder.** On Steam: right-click RimWorld > *Manage* > *Browse local files*,
+   then open `Mods` (make the folder if it is missing).
+   - The folder will be called something like `ABEL-RimWorldAIPawn-main`. The name does not matter.
+   - Check that the `About` folder sits **directly** inside it: `Mods/ABEL-RimWorldAIPawn-main/About/About.xml`.
+     If you see `ABEL-RimWorldAIPawn-main/ABEL-RimWorldAIPawn-main/About`, move the inner folder up one level.
+4. **Turn it on**: start RimWorld > *Mods*, enable **AI Pawn (Local LLM)** and put it **below Harmony**
+   (with many mods, putting it last is safest). Restart the game when asked.
+
+**Updating**: download the ZIP again and replace the folder. Keep a copy of your own `personality.txt`
+(and `keep_items.txt` or `bring_partner.txt` if you use them) and put them back afterwards.
+
 ## Setup
 
-1. **LM Studio**: download a 9B chat model (GGUF, Q4_K_M), load it with context length 8192, start the server
-   (`http://localhost:1234`).
+1. **LM Studio**: download a 9B chat model (GGUF, Q4_K_M; see the graphics card table above), load it with
+   context length 8192, start the server (`http://localhost:1234`).
    **Ollama**: `ollama pull qwen3.5:9b`, keep Ollama running, press *Preset: Ollama* in the settings.
-2. Put the `RimWorldAIPawn` folder in `RimWorld/Mods` and enable it below Harmony.
-3. Options > Mod settings > AI Pawn: pick the preset, *Find models*, pick one, *Test connection*.
-4. Start a one-pawn scenario. The mod picks the colonist (or choose one in the settings).
-5. Edit `personality.txt` any time; it is re-read on every decision.
+2. Options > Mod settings > AI Pawn: pick the preset, *Find models*, pick one, *Test connection*.
+3. Start a one-pawn scenario. The mod picks the colonist (or choose one in the settings).
+4. Edit `personality.txt` any time; it is re-read on every decision.
 
 ### Bring in a partner (optional)
 
 1. Save a character in *Prepare Carefully* (it lands in `RimWorld by Ludeon Studios/PrepareCarefully/<name>.pcc`).
 2. Write the name (without `.pcc`) into `bring_partner.txt` in the mod folder.
-3. Load the save: he arrives near her home as her lover, and the file is renamed to `bring_partner.done.txt`.
+3. Load the save: your character arrives near her home as her lover, and the file is renamed to `bring_partner.done.txt`.
+   Any gender works: the partner keeps the gender from the `.pcc` file. Make sure your pawn's sexuality fits
+   (for example the *Bisexual* or *Gay* trait), or the game itself may not keep them together happily.
 
 ### Reading her mind
 

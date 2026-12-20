@@ -427,7 +427,7 @@ namespace AIPawn
 "- haul: carry items and loot back home\n" +
 "- tend_self: treat your own wounds\n" +
 "- finish_off: kill an ENEMY who lies DOWNED near you (target = name). Your call, your conscience.\n" +
-"- spare: patch up a DOWNED ENEMY's wounds where he lies instead of killing him (target = name); he may limp off later\n" +
+"- spare: patch up a DOWNED ENEMY's wounds where they lie instead of killing them (target = name); they may limp off later\n" +
 "- wear_clothes: put on clothes or armor lying around\n" +
 "- mine: dig nearby rock and ore for stone and metal\n" +
 "- grow_food: make a small field near home and plant food (once)\n" +

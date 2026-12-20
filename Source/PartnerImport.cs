@@ -157,7 +157,7 @@ namespace AIPawn
 
             p.relations.AddDirectRelation(PawnRelationDefOf.Lover, pawn);
             Messages.Message(p.LabelShort + " has found " + pawn.LabelShort + " and moved in.", p, MessageTypeDefOf.PositiveEvent);
-            WriteLog("[partner] " + p.Name.ToStringFull + " arrived from Prepare Carefully and moved in with Abel");
+            WriteLog("[partner] " + p.Name.ToStringFull + " (" + p.gender.ToString().ToLower() + ") arrived from Prepare Carefully and moved in with " + pawn.LabelShort);
             Remember(p.LabelShort + ", my love, found me and moved in with me");
             return p;
         }
@@ -178,7 +178,7 @@ namespace AIPawn
         {
             var o = Partner();
             if (o == null) return;
-            string him = o.gender == Gender.Female ? "her" : "him";
+            string him = Obj(o);
             bool tended = !o.health.HasHediffsNeedingTend();
             string state = o.Downed && !o.InBed() ? "is down on the ground and needs help NOW" :
                            o.Downed ? (tended ? "is down but safe in bed and tended: nothing more to do for " + him + " right now, let " + him + " rest and get on with your day (a short chat now and then is nice)"
@@ -269,7 +269,7 @@ namespace AIPawn
                         if (dg < bedDanger) { bed = b; bedDanger = dg; bedWhy = why; }
                         if (dg <= 0f) break;
                     }
-                    string him = o.gender == Gender.Female ? "her" : "him";
+                    string him = Obj(o);
                     if (bed != null && bedDanger > 0f && bedDanger >= here)
                     {
                         // the bed is in a smoky or burning room and he's no worse off where he is: wait for it to clear
