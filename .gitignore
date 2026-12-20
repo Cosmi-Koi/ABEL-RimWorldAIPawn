@@ -1,0 +1,13 @@
+# build output
+Source/bin/
+Source/obj/
+
+# staged builds and local backups
+_next_AIPawn.dll
+_backup_original/
+*.bak
+
+# per-save, personal trigger files
+bring_partner.txt
+bring_partner.done.txt
+keep_items.txt
