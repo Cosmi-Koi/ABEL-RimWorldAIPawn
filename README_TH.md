@@ -22,7 +22,8 @@
 - RimWorld 1.7
 - ม็อด **Harmony**
 - **LM Studio** หรือ **Ollama** โมเดล 9B (Q4) ใช้การ์ดจอประมาณ **8 GB**
-- มีก็ใช้ ไม่มีก็ได้: Combat Extended, Prepare Carefully, Vanilla Temperature Expanded
+- มีก็ใช้ ไม่มีก็ได้: Combat Extended, Prepare Carefully, Vanilla Temperature Expanded, RimCities
+- **[ม็อดที่เล่นด้วยกันได้](COMPATIBILITY.md)**: รายชื่อ 125 ม็อดในเกมของ Abel พร้อมลิงก์ Workshop
 
 ## ติดตั้ง
 

@@ -56,7 +56,8 @@ Her personality is `personality.txt`. Rewrite it and your pawn becomes someone e
 - **A local model server**: [LM Studio](https://lmstudio.ai) or [Ollama](https://ollama.com).
   A 9B model at Q4 with 8192 context needs a GPU with about **8 GB of VRAM**.
 - Optional, used when present: Combat Extended (ammo, smoke), EdB Prepare Carefully (partner),
-  Vanilla Temperature Expanded (AC). Everything else falls back to vanilla.
+  Vanilla Temperature Expanded (AC), RimCities (respects the towns' land). Everything else falls back to vanilla.
+- **[Mods that work with it](COMPATIBILITY.md)**: the 125 mods Abel's game runs with, with Workshop links.
 
 ## Setup
 
