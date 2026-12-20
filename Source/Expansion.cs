@@ -619,6 +619,8 @@ namespace AIPawn
             try { StoneCare(); } catch (Exception e) { Log.Warning("[AIPawn] stone: " + e.Message); }
             try { WireCare(); } catch (Exception e) { Log.Warning("[AIPawn] wiring: " + e.Message); }
             try { CheckPlanned(); } catch (Exception e) { Log.Warning("[AIPawn] plans: " + e.Message); }
+            try { PowerBuildCare(); } catch (Exception e) { Log.Warning("[AIPawn] solar/battery: " + e.Message); }
+            try { AmmoCare(); } catch (Exception e) { Log.Warning("[AIPawn] ammo: " + e.Message); }
             try { var pm = pawn.Map?.ParentFaction; if (pm == null || pm == pawn.Faction) UnforbidMedicine(); } catch { } // her own map: found medicine is hers
             try
             {

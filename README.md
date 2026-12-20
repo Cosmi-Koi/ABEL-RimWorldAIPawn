@@ -45,7 +45,10 @@ Her personality is `personality.txt`. Rewrite it and your pawn becomes someone e
   Strangers' bodies go to a corpse dump away from home, or into the crematorium.
 - **Furnishes her home**: a table with a seat, a shelf, an end table and a dresser by the bed; the pantry stays out of the bedroom.
 - **Resources and power**: digs the ore she is short of (steel, components) on her own land, cuts stone into blocks,
-  and lays power cables to anything that has no power. A plan you cancel is left alone for two days.
+  and lays power cables to anything that has no power. Once researched she adds solar panels and batteries.
+  A plan you cancel is left alone for two days.
+- **Makes her own ammo** (Combat Extended): when rounds for her gun run low and she knows Gunsmithing,
+  she sets up a loading bench and keeps a stock.
 - **Survives bad answers**: when the model runs out of tokens mid-thought, the decision is rescued from its reasoning.
   If the server is down, she simply behaves like a normal colonist until it's back.
 
@@ -101,6 +104,14 @@ dotnet build -c Release -p:RimWorldDir="D:/Games/RimWorld/" -p:HarmonyDll="D:/pa
 - A 9B model is clever about people and feelings, weak on facts (it will invent gun trivia). The code handles
   anything that must be right and fast; the model handles character and the bigger choices.
 - Built and played on one heavily modded game (about 120 mods), and run on a plain game (Harmony + Core only) without errors.
-  Newer features (the "Tell her..." button, furniture, zones, mercy for downed enemies) have only been played briefly.
+  Newer features (the "Tell her..." button, furniture, zones, mercy for downed enemies, solar and batteries,
+  ammo making) have only been played briefly.
+
+## License
+
+- **Code**: [MIT](LICENSE). Use it, change it, share it; keep the credit.
+- **Abel** (her personality files, story and voice): [CC BY-NC-SA 4.0](CHARACTER_LICENSE.md).
+  Credit Cosmi-Koi, **no commercial use**, and share your version the same way.
+- RimWorld and the other mods named here belong to their own creators.
 
 Author: Cosmi-Koi

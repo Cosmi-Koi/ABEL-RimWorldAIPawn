@@ -61,12 +61,21 @@ namespace AIPawn
             if (pending) return;
 
             var mine = map.listerBuildings.allBuildingsColonist.Where(b => b.Faction == pawn.Faction && b.Spawned).ToList();
-            if (!mine.Any(b => NetHasPower(b.GetComp<CompPower>()?.PowerNet))) return; // nothing makes or stores power yet
+            var main = MainNet();
+            if (main == null) return; // nothing makes power yet
 
+            // to connect: devices with no generator behind them, and batteries or generators standing on their own
+            // (a new solar panel or battery that is not joined to the main grid yet). Two working grids are left alone.
             var cut = mine.Where(b =>
             {
-                var pt = b.GetComp<CompPowerTrader>();
-                return pt != null && !(pt is CompPowerPlant) && !(pt.Props?.transmitsPower ?? false) && !NetHasPower(pt.PowerNet);
+                var cp = b.GetComp<CompPower>();
+                if (cp == null) return false;
+                var net = cp.PowerNet;
+                if (net == main) return false;
+                if (cp is CompPowerBattery || cp is CompPowerPlant)
+                    return net == null || !net.powerComps.Any(p => !(p is CompPowerPlant)); // nothing on its net uses the power
+                if (!(cp is CompPowerTrader) || (cp.Props?.transmitsPower ?? false)) return false;
+                return !NetHasPower(net);
             }).OrderBy(b => b.Position.DistanceTo(HomeCenter())).ToList();
 
             // a device with no route found is not searched again for a day (the search is not cheap)
@@ -81,25 +90,49 @@ namespace AIPawn
                     try { Place(conduit, c, Rot4.North, null); placed++; } catch { }
                 }
                 if (placed == 0) continue;
-                WriteLog("[power] planned " + placed + " cable(s) to connect the " + dev.LabelShort + " (it had no power)");
+                WriteLog("[power] planned " + placed + " cable(s) to connect the " + dev.LabelShort + " to the power grid");
                 Remember("laid a power cable to the " + dev.LabelShort);
                 EnableWork("Construction", "Hauling");
                 return; // one cable at a time
             }
         }
 
-        // shortest conduit route from a powered net to within reach of the device, or null
+        // her main grid: the net near home with the most generators (then batteries)
+        PowerNet MainNet()
+        {
+            var map = pawn?.Map;
+            if (map == null) return null;
+            var home = HomeCenter();
+            PowerNet best = null; int bestScore = 0;
+            var seen = new HashSet<PowerNet>();
+            foreach (var b in map.listerBuildings.allBuildingsColonist)
+            {
+                if (b.Faction != pawn.Faction || !b.Spawned || b.Position.DistanceTo(home) > 50f) continue;
+                var net = b.GetComp<CompPower>()?.PowerNet;
+                if (net == null || !seen.Add(net)) continue;
+                int score = net.powerComps.Count(p => p is CompPowerPlant) * 10 + net.batteryComps.Count;
+                if (score > bestScore) { bestScore = score; best = net; }
+            }
+            return best;
+        }
+
+        // shortest conduit route from the main grid to the device, or null.
+        // A device that uses power connects from up to a few cells away; a battery or generator needs the cable to touch it.
         List<IntVec3> CablePath(Building dev, ThingDef conduit)
         {
             var map = pawn.Map;
             var goal = dev.OccupiedRect();
+            var devComp = dev.GetComp<CompPower>();
+            bool touch = devComp?.Props?.transmitsPower ?? false;
+            var main = MainNet();
             var from = new Dictionary<IntVec3, IntVec3>();
             var q = new Queue<IntVec3>();
             foreach (var b in map.listerBuildings.allBuildingsColonist)
             {
                 if (b.Faction != pawn.Faction || b == dev) continue;
                 var cp = b.GetComp<CompPower>();
-                if (cp == null || !(cp.Props?.transmitsPower ?? false) || !NetHasPower(cp.PowerNet)) continue;
+                if (cp == null || !(cp.Props?.transmitsPower ?? false)) continue;
+                if (main != null ? cp.PowerNet != main : !NetHasPower(cp.PowerNet)) continue;
                 if (b.Position.DistanceTo(dev.Position) > 70f) continue;
                 foreach (var c in b.OccupiedRect())
                     if (!from.ContainsKey(c)) { from[c] = IntVec3.Invalid; q.Enqueue(c); }
@@ -113,7 +146,10 @@ namespace AIPawn
             while (q.Count > 0 && guard++ < 5000)
             {
                 var c = q.Dequeue();
-                if (goal.ClosestCellTo(c).DistanceTo(c) <= 2f) { end = c; break; }
+                bool reached = touch
+                    ? !goal.Contains(c) && GenAdj.CardinalDirections.Any(o => goal.Contains(c + o)) // right beside it, not on it
+                    : goal.ClosestCellTo(c).DistanceTo(c) <= 2f;
+                if (reached) { end = c; break; }
                 foreach (var off in GenAdj.CardinalDirections)
                 {
                     var n = c + off;
