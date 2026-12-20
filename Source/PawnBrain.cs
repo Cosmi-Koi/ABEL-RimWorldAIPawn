@@ -234,6 +234,7 @@ namespace AIPawn
             bool urgent = pendingEvent != null && (pendingEvent.StartsWith("DANGER") || pendingEvent.StartsWith("HURT") || pendingEvent.StartsWith("PLAYER"));
             float realGap = Time.realtimeSinceStartup - lastRequestRealTime;
             if (realGap < (urgent ? 5f : MinRealSecondsBetweenDecisions)) return;
+            if (!urgent && SleepingOnSchedule()) return; // asleep at sleep time: let her sleep, ask again when she wakes
             if (timeUp || eventReady)
             {
                 string ev = pendingEvent ?? "Time passed. Decide what to do next.";
@@ -454,6 +455,7 @@ namespace AIPawn
 "Write \"say\", \"note\" and \"battle_lines\" in " + s.speechLanguage + ". Keep \"say\" short, natural and in your own voice.\n" +
 "Only use names from the 'People near you' list as target. If nobody is nearby, never choose chat, go_to or follow.\n" +
 "When hungry choose eat. When nothing special is happening choose something useful: work, hunt, gather_food, chop_wood, build_hut, cook.\n" +
+"If a Schedule is shown, it is the player's wish: sleep time -> rest when tired, work time -> useful work, recreation time -> relax or chat. Danger, hunger and wounds come first.\n" +
 "Talk rarely: leave \"say\" empty most turns. Never say numbers or percentages out loud; talk like a real person.\n" +
 "Think briefly inside \"think\", then make sure \"action\" is exactly the action your thinking chose. No text outside the JSON.";
             // (kept identical every turn so the server can reuse its prompt cache = faster answers)
@@ -503,6 +505,8 @@ namespace AIPawn
             sb.AppendLine("Day " + (Find.TickManager.TicksGame / TicksPerDay + 1) + ", " + GenLocalDate.HourOfDay(map) + ":00, " +
                           GenLocalDate.Season(map).Label() + ", weather " + map.weatherManager.curWeather.label +
                           ", outside " + Mathf.RoundToInt(map.mapTemperature.OutdoorTemp) + "C");
+            var schedule = ScheduleLine();
+            if (schedule != null) sb.AppendLine(schedule);
             sb.AppendLine();
             sb.AppendLine("## Your situation");
             try { foreach (var line in SituationLines()) sb.AppendLine("- " + line); } catch { }
@@ -1016,6 +1020,7 @@ namespace AIPawn
                     return ReleaseToVanilla(); // vanilla recreation takes over when fun is low
                 case "rest":
                 {
+                    if (pawn.CurJobDef == JobDefOf.LayDown && pawn.InBed()) return true; // already in bed: don't get her up just to lie down again
                     var bed = RestUtility.FindBedFor(pawn);
                     var j = bed != null ? JobMaker.MakeJob(JobDefOf.LayDown, bed) : JobMaker.MakeJob(JobDefOf.LayDown, pawn.Position);
                     return Order(j);
@@ -1178,6 +1183,8 @@ namespace AIPawn
             if (needsTend && HealthPct() < 0.7f && action != "tend_self" && action != "rest") return "tend_self";
             if (food < 0.25f && action != "eat" && action != "cook" && action != "hunt" && action != "gather_food") return "eat";
             if (rest < 0.15f && action != "rest") return "rest";
+            var bySchedule = ScheduleOverride(action, idle, rest); // the player's Schedule tab
+            if (bySchedule != null) return bySchedule;
             if (!idle) return action;
             if (PlayerRequestFresh()) return action; // the player just asked for something: don't turn her "idle" choice into chores
             if (needsTend) return "tend_self";

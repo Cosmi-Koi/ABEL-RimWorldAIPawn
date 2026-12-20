@@ -48,6 +48,9 @@ Her personality is `personality.txt`. Rewrite it and your pawn becomes someone e
 - **Trades**: sells spare loot, buys medicine, food and ammo for her own gun (never sells ammo or medicine).
 - **Listens to you**: select her and press *Tell ...* to type what you want (any language). She answers and does it her way,
   unless it would get her killed. The request stays with her for a few in-game hours.
+- **Follows the Schedule tab**: sleep hours, she goes to bed when tired (and is left asleep); work hours, no lying around
+  or wandering off; recreation hours, fun before chores. Danger, hunger, wounds and your *Tell* requests still come first.
+  Can be turned off in the settings.
 - **Downed enemies**: once the fight is over she decides herself whether to finish them off or patch them up.
   Strangers' bodies go to a corpse dump away from home, or into the crematorium.
 - **Furnishes her home**: a table with a seat, a shelf, an end table and a dresser by the bed; the pantry stays out of the bedroom.
@@ -87,7 +90,8 @@ On 6 GB:
 ## Install
 
 1. **Harmony**: subscribe to [Harmony on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077).
-2. **Download the mod**: on this GitHub page press the green **Code** button > **Download ZIP**.
+2. **Download the mod**: open the [latest release](https://github.com/Cosmi-Koi/ABEL-RimWorldAIPawn/releases/latest)
+   and download the `.zip` under *Assets* (the green **Code** button > **Download ZIP** works too).
    The mod is ready to play: the built `1.7/Assemblies/AIPawn.dll` is inside, nothing to compile.
 3. **Unzip it into RimWorld's `Mods` folder.** On Steam: right-click RimWorld > *Manage* > *Browse local files*,
    then open `Mods` (make the folder if it is missing).
@@ -165,7 +169,7 @@ dotnet build -c Release -p:RimWorldDir="D:/Games/RimWorld/" -p:HarmonyDll="D:/pa
   anything that must be right and fast; the model handles character and the bigger choices.
 - Built and played on one heavily modded game (about 120 mods), and run on a plain game (Harmony + Core only) without errors.
   Newer features (the "Tell her..." button, furniture, zones, mercy for downed enemies, solar and batteries,
-  ammo making) have only been played briefly.
+  ammo making, the schedule) have only been played briefly.
 
 ## License
 

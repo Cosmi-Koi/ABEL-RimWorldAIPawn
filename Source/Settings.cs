@@ -25,6 +25,7 @@ namespace AIPawn
         public float fleeHealth = 0.45f;
         public bool keepSkillsMaxed = false; // off for a fair game; the player can turn it on
         public bool aiEnabled = true;
+        public bool followSchedule = true;
         public bool debugLog = false;
 
         public override void ExposeData()
@@ -44,6 +45,7 @@ namespace AIPawn
             Scribe_Values.Look(ref fleeHealth, "fleeHealth", 0.45f);
             Scribe_Values.Look(ref keepSkillsMaxed, "keepSkillsMaxed", false);
             Scribe_Values.Look(ref aiEnabled, "aiEnabled", true);
+            Scribe_Values.Look(ref followSchedule, "followSchedule", true);
             Scribe_Values.Look(ref debugLog, "debugLog", false);
         }
     }
@@ -115,6 +117,7 @@ namespace AIPawn
             l.CheckboxLabeled("AI is ON / เปิดให้ AI คุม", ref s.aiEnabled);
             l.Label("Think every (in-game hours) / คิดใหม่ทุกกี่ชั่วโมงในเกม: " + s.decideEveryHours.ToString("0.0"));
             s.decideEveryHours = l.Slider(s.decideEveryHours, 0.5f, 12f);
+            l.CheckboxLabeled("Follow the Schedule tab (sleep / work / recreation hours) / ทำตามตารางเวลาในแท็บ Schedule", ref s.followSchedule);
             l.Label("Run away when health below / หนีเมื่อเลือดต่ำกว่า: " + (s.fleeHealth * 100f).ToString("0") + "%");
             s.fleeHealth = l.Slider(s.fleeHealth, 0.1f, 0.9f);
             s.speechLanguage = l.TextEntryLabeled("Speech language / ภาษาที่พูด", s.speechLanguage);
