@@ -109,6 +109,27 @@ On 6 GB:
 3. Start a one-pawn scenario. The mod picks the colonist (or choose one in the settings).
 4. Edit `personality.txt` any time; it is re-read on every decision.
 
+### Make your own character
+
+Abel is only the example. To play your own:
+
+1. **Make the colonist** in RimWorld (any scenario, or with Prepare Carefully). Name, gender and age come from the game.
+2. **Pick them**: with the save loaded, Options > Mod settings > AI Pawn, or let the mod take the first colonist.
+3. **Write who they are, inside the game**: Options > Mod settings > AI Pawn > **4) Character**.
+   Press *Start from the blank template*, fill it in, press **Save as my character**. No files to edit.
+   - It is saved outside the mod folder, so **updating the mod never wipes it**.
+   - *Go back to Abel* switches back any time and keeps a backup of yours.
+4. Tips:
+   - **Example lines matter most**: the model copies their tone and length.
+   - Up to 8000 characters are read; shorter is better for small models.
+   - English works best with small models. *Load Abel in Thai* shows a Thai example.
+   - Set **Speech language** in the settings to the language she should speak.
+   - Changes count from the next decision, no restart needed.
+5. Your character is yours: the character license covers only Abel.
+
+Prefer files? The editor writes to `RimWorld by Ludeon Studios/AIPawn/personality.txt` (next to the speech log).
+Without that file, the mod's own `personality.txt` (Abel) is used.
+
 ### Bring in a partner (optional)
 
 1. Save a character in *Prepare Carefully* (it lands in `RimWorld by Ludeon Studios/PrepareCarefully/<name>.pcc`).

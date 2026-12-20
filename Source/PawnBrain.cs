@@ -381,19 +381,26 @@ namespace AIPawn
         // =====================================================================
         // Prompt
         // =====================================================================
+        // the player's own character lives next to the speech log, outside the mod folder,
+        // so downloading a new version of the mod never wipes it. Without one, the mod's personality.txt (Abel) is used.
+        public const int PersonalityMaxChars = 8000;
+        public static string UserPersonalityPath => Path.Combine(GenFilePaths.SaveDataFolderPath, "AIPawn", "personality.txt");
+        public static string ModPersonalityPath => Path.Combine(AIPawnMod.RootDir, "personality.txt");
+        public static string ActivePersonalityPath => File.Exists(UserPersonalityPath) ? UserPersonalityPath : ModPersonalityPath;
+
         string ReadPersonality()
         {
             try
             {
-                string path = Path.Combine(AIPawnMod.RootDir, "personality.txt");
+                string path = ActivePersonalityPath;
                 if (File.Exists(path))
                 {
                     string t = File.ReadAllText(path, Encoding.UTF8).Trim();
-                    if (t.Length > 3000) t = t.Substring(0, 3000);
-                    return t;
+                    if (t.Length > PersonalityMaxChars) t = t.Substring(0, PersonalityMaxChars);
+                    if (t.Length > 0) return t;
                 }
             }
-            catch (Exception e) { Log.Warning("[AIPawn] cannot read personality.txt: " + e.Message); }
+            catch (Exception e) { Log.Warning("[AIPawn] cannot read the personality file: " + e.Message); }
             return "A curious, friendly young woman.";
         }
 

@@ -18,12 +18,12 @@ namespace AIPawn
         public int timeoutSeconds = 120;
         public bool disableThinking = true;
         public float decideEveryHours = 2f;
-        public string speechLanguage = "Thai";
+        public string speechLanguage = "English";
         public bool showBubble = true;
         public float bubbleSeconds = 8f;
         public bool showMessages = false;
         public float fleeHealth = 0.45f;
-        public bool keepSkillsMaxed = true;
+        public bool keepSkillsMaxed = false; // off for a fair game; the player can turn it on
         public bool aiEnabled = true;
         public bool debugLog = false;
 
@@ -37,12 +37,12 @@ namespace AIPawn
             Scribe_Values.Look(ref timeoutSeconds, "timeoutSeconds", 120);
             Scribe_Values.Look(ref disableThinking, "disableThinking", true);
             Scribe_Values.Look(ref decideEveryHours, "decideEveryHours", 2f);
-            Scribe_Values.Look(ref speechLanguage, "speechLanguage", "Thai");
+            Scribe_Values.Look(ref speechLanguage, "speechLanguage", "English");
             Scribe_Values.Look(ref showBubble, "showBubble", true);
             Scribe_Values.Look(ref bubbleSeconds, "bubbleSeconds", 8f);
             Scribe_Values.Look(ref showMessages, "showMessages", false);
             Scribe_Values.Look(ref fleeHealth, "fleeHealth", 0.45f);
-            Scribe_Values.Look(ref keepSkillsMaxed, "keepSkillsMaxed", true);
+            Scribe_Values.Look(ref keepSkillsMaxed, "keepSkillsMaxed", false);
             Scribe_Values.Look(ref aiEnabled, "aiEnabled", true);
             Scribe_Values.Look(ref debugLog, "debugLog", false);
         }
@@ -153,12 +153,91 @@ namespace AIPawn
                 }
             }
             l.GapLine();
-            l.Label("Personality file / ไฟล์นิสัย: " + System.IO.Path.Combine(RootDir, "personality.txt"));
+            Text.Font = GameFont.Medium;
+            l.Label("4) Character / ตัวละคร");
+            Text.Font = GameFont.Small;
+            CharacterEditor(l);
+
+            l.GapLine();
             l.Label("Speech log / บันทึกคำพูด: " + PawnBrain.LogPath);
 
             viewHeight = l.CurHeight + 40f;
             l.End();
             Widgets.EndScrollView();
+        }
+
+        // ---------------------------------------------------------------------
+        // write who the AI pawn is, right here in the game: no file editing needed
+        // ---------------------------------------------------------------------
+        string charBuf;
+        Vector2 charScroll;
+        string charStatus = "";
+
+        static string ReadText(string path)
+        {
+            try { return System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path, System.Text.Encoding.UTF8) : null; }
+            catch { return null; }
+        }
+
+        void CharacterEditor(Listing_Standard l)
+        {
+            bool own = System.IO.File.Exists(PawnBrain.UserPersonalityPath);
+            l.Label(own ? "In use: your own character (saved outside the mod folder, safe from updates)"
+                        : "In use: Abel, the example character. Write your own below and press Save.");
+            l.Label("/ ใช้อยู่: " + (own ? "ตัวละครของคุณเอง (เก็บนอกโฟลเดอร์ม็อด อัปเดตม็อดแล้วไม่หาย)" : "Abel ตัวอย่าง เขียนของตัวเองด้านล่างแล้วกด Save"));
+
+            if (charBuf == null) charBuf = ReadText(PawnBrain.ActivePersonalityPath) ?? "";
+            // a text box that grows with the text, inside its own scroll area
+            Rect box = l.GetRect(320f);
+            float innerW = box.width - 16f;
+            float innerH = Mathf.Max(box.height, Text.CalcHeight(charBuf, innerW) + 40f);
+            Widgets.BeginScrollView(box, ref charScroll, new Rect(0f, 0f, innerW, innerH));
+            charBuf = Widgets.TextArea(new Rect(0f, 0f, innerW, innerH), charBuf, false);
+            Widgets.EndScrollView();
+            int len = charBuf.Trim().Length;
+            l.Label(len + " / " + PawnBrain.PersonalityMaxChars + " characters" +
+                    (len > PawnBrain.PersonalityMaxChars ? "  (too long: the end will be cut off / ยาวเกิน ส่วนท้ายจะถูกตัด)" : ""));
+
+            if (l.ButtonText("Save as my character / บันทึกเป็นตัวละครของฉัน"))
+            {
+                try
+                {
+                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(PawnBrain.UserPersonalityPath));
+                    System.IO.File.WriteAllText(PawnBrain.UserPersonalityPath, charBuf, new System.Text.UTF8Encoding(false));
+                    charStatus = "Saved. She uses it from her next decision. / บันทึกแล้ว ใช้ตั้งแต่การตัดสินใจครั้งถัดไป";
+                }
+                catch (System.Exception e) { charStatus = "Could not save: " + e.Message; }
+            }
+            if (l.ButtonText("Start from the blank template / เริ่มจากแบบฟอร์มเปล่า"))
+            {
+                var t = ReadText(System.IO.Path.Combine(RootDir, "personality_template.txt"));
+                if (t != null) { charBuf = t; charStatus = "Template loaded: fill it in, then Save. / โหลดแบบฟอร์มแล้ว กรอกแล้วกด Save"; }
+            }
+            if (l.ButtonText("Load Abel (example) / โหลด Abel (ตัวอย่าง)"))
+            {
+                var t = ReadText(PawnBrain.ModPersonalityPath);
+                if (t != null) { charBuf = t; charStatus = "Abel loaded into the box (not saved yet). / โหลด Abel ลงช่องแล้ว (ยังไม่ได้บันทึก)"; }
+            }
+            if (l.ButtonText("Load Abel in Thai (example) / โหลด Abel ภาษาไทย (ตัวอย่าง)"))
+            {
+                var t = ReadText(System.IO.Path.Combine(RootDir, "personality_thai.txt"));
+                if (t != null) { charBuf = t; charStatus = "Thai Abel loaded into the box (not saved yet). / โหลด Abel ภาษาไทยลงช่องแล้ว"; }
+            }
+            if (own && l.ButtonText("Go back to Abel (keeps a backup of yours) / กลับไปใช้ Abel (สำรองของเดิมไว้)"))
+            {
+                try
+                {
+                    string bak = PawnBrain.UserPersonalityPath + ".bak";
+                    System.IO.File.Copy(PawnBrain.UserPersonalityPath, bak, true);
+                    System.IO.File.Delete(PawnBrain.UserPersonalityPath);
+                    charBuf = ReadText(PawnBrain.ModPersonalityPath) ?? "";
+                    charStatus = "Back to Abel. Your character was kept as " + bak;
+                }
+                catch (System.Exception e) { charStatus = "Could not switch: " + e.Message; }
+            }
+            if (!string.IsNullOrEmpty(charStatus)) l.Label(charStatus);
+            l.Label("Tip: the example lines matter most, the model copies their tone. Her name, gender and age come from the game.");
+            l.Label("File / ไฟล์: " + PawnBrain.ActivePersonalityPath);
         }
     }
 }
