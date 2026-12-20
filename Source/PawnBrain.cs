@@ -1333,6 +1333,7 @@ namespace AIPawn
         bool CanPlace(BuildableDef def, IntVec3 c, Rot4 rot, ThingDef stuff)
         {
             if (PlayerRefused(def)) return false; // the player cancelled this kind of plan lately
+            if (def is ThingDef td && BlocksDoor(td, c, rot)) return false; // never in front of or beside a door
             try { return GenConstruct.CanPlaceBlueprintAt(def, c, rot, pawn.Map, false, null, null, stuff).Accepted; }
             catch { return false; }
         }

@@ -24,6 +24,23 @@ namespace AIPawn
         static bool NetHasPower(PowerNet net) =>
             net != null && (net.powerComps.Any(p => p is CompPowerPlant) || net.batteryComps.Count > 0);
 
+        // any power plant of hers near home, built or planned (wood, solar, a mod's generator...)
+        IntVec3 AnyGeneratorCell()
+        {
+            var map = pawn?.Map;
+            if (map == null) return IntVec3.Invalid;
+            var home = HomeCenter();
+            foreach (var b in map.listerBuildings.allBuildingsColonist)
+                if (b.Spawned && b.Faction == pawn.Faction && b.Position.DistanceTo(home) <= 45f && b.GetComp<CompPowerPlant>() != null) return b.Position;
+            foreach (var t in map.listerThings.ThingsInGroup(ThingRequestGroup.Blueprint).Concat(map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingFrame)))
+            {
+                if (t.Faction != pawn.Faction || t.Position.DistanceTo(home) > 45f) continue;
+                var cls = (t.def.entityDefToBuild as ThingDef)?.GetCompProperties<CompProperties_Power>()?.compClass;
+                if (cls != null && typeof(CompPowerPlant).IsAssignableFrom(cls)) return t.Position;
+            }
+            return IntVec3.Invalid;
+        }
+
         bool HasTransmitter(IntVec3 c) =>
             c.GetThingList(pawn.Map).Any(t => t.Faction == pawn.Faction && Transmits(t));
 

@@ -32,8 +32,14 @@ namespace AIPawn
                     || (t.def.entityDefToBuild as ThingDef)?.defName == "WoodFiredGenerator");
                 if (!there)
                 {
-                    powerPlaced = false; generatorCell = IntVec3.Invalid;
-                    WriteLog("[power] the wood generator is gone -> she will build a new one");
+                    // the player moved it or built their own power (any kind): that one is hers now, no second generator
+                    var other = AnyGeneratorCell();
+                    if (other.IsValid) { generatorCell = other; WriteLog("[power] her planned generator is gone, but there is power at " + other + ": using that one"); }
+                    else
+                    {
+                        powerPlaced = false; generatorCell = IntVec3.Invalid;
+                        WriteLog("[power] the wood generator is gone -> she will build a new one");
+                    }
                 }
             }
 

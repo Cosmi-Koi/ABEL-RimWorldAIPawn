@@ -476,6 +476,8 @@ namespace AIPawn
             var gen = Def("WoodFiredGenerator");
             if (gen == null) { powerPlaced = true; return false; }
             var map = pawn.Map;
+            var existing = AnyGeneratorCell(); // any generator already standing or planned (the player's own, solar...) is enough
+            if (existing.IsValid) { generatorCell = existing; powerPlaced = true; return false; }
             var anchor = hutOrigin.IsValid ? hutOrigin + new IntVec3(2, 0, 2) : HomeCenter();
             for (int i = 0; i < 200; i++)
             {

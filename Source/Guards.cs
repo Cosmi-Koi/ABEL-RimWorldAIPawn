@@ -84,6 +84,23 @@ namespace AIPawn
             return stretches >= 2;
         }
 
+        // nothing she builds may stand in front of or beside a door (built, planned or under construction).
+        // Doors, walls and things in walls (coolers, vents) and cables under the floor are fine there.
+        bool BlocksDoor(ThingDef td, IntVec3 c, Rot4 rot)
+        {
+            if (td == null || td.category != ThingCategory.Building || td.IsDoor) return false;
+            if (td.passability == Traversability.Impassable || td.building?.isEdifice == false) return false;
+            var map = pawn.Map;
+            foreach (var x in GenAdj.OccupiedRect(c, rot, td.size).ExpandedBy(1))
+            {
+                if (!x.InBounds(map)) continue;
+                if (x.GetEdifice(map) is Building_Door) return true;
+                foreach (var t in x.GetThingList(map))
+                    if ((t is Blueprint || t is Frame) && (t.def.entityDefToBuild as ThingDef)?.IsDoor == true) return true;
+            }
+            return false;
+        }
+
         bool CanWork(string workType)
         {
             var w = DefDatabase<WorkTypeDef>.GetNamedSilentFail(workType);
