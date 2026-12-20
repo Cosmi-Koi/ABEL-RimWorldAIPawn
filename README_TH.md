@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/abel-logo-dark.svg">
+    <img src="assets/abel-logo-light.svg" alt="ABEL" width="360">
+  </picture>
+</p>
+
 # AI Pawn (Local LLM) — นำแสดงโดย Abel
 
 ม็อด RimWorld 1.7 ที่ให้ **AI ในเครื่องของเราเองใช้ชีวิตแทนตัวละคร 1 ตัว**
