@@ -179,3 +179,6 @@ dotnet build -c Release -p:RimWorldDir="D:/Games/RimWorld/" -p:HarmonyDll="D:/pa
 - RimWorld and the other mods named here belong to their own creators.
 
 Author: Cosmi-Koi
+
+Built with [Claude Code](https://claude.com/claude-code): Cosmi-Koi created Abel, decided what she should do,
+played and tested every feature and found the bugs; the code was written together with Claude.
