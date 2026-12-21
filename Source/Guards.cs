@@ -11,19 +11,72 @@ namespace AIPawn
     // - no work she can't do (a pawn incapable of mining is never sent to mine)
     public partial class PawnBrain
     {
-        struct PlanRecord { public ThingDef def; public IntVec3 cell; public int tick; public int mapId; }
+        // instant = it appeared at once (a spot): watched while it stands, so the player removing it still counts as a "no"
+        struct PlanRecord { public ThingDef def; public IntVec3 cell; public int tick; public int mapId; public bool instant; }
         readonly List<PlanRecord> planned = new List<PlanRecord>();
         readonly Dictionary<ThingDef, int> refusedUntil = new Dictionary<ThingDef, int>();
         int plannedCheckTick = -999999;
         const int RefuseTicks = 2 * 60000;
 
-        void NotePlanned(BuildableDef def, IntVec3 c)
+        void NotePlanned(BuildableDef def, IntVec3 c, bool instant = false)
         {
             if (!(def is ThingDef td) || pawn?.Map == null) return; // floors are left alone
             // walls and doors hold her rooms together: one cancelled wall must not stop every room for days
             if (td.IsDoor || td.passability == Traversability.Impassable) return;
-            planned.Add(new PlanRecord { def = td, cell = c, tick = Find.TickManager.TicksGame, mapId = pawn.Map.uniqueID });
+            planned.Add(new PlanRecord { def = td, cell = c, tick = Find.TickManager.TicksGame, mapId = pawn.Map.uniqueID, instant = instant });
             if (planned.Count > 500) planned.RemoveRange(0, planned.Count - 500);
+        }
+
+        // no work and nothing to haul (butcher spot, crafting spot...): the game puts these down at once when the player
+        // places them, so she does the same instead of leaving a blueprint nobody builds
+        static bool BuildsInstantly(BuildableDef def, ThingDef stuff)
+        {
+            try
+            {
+                if (!(def is ThingDef td) || td.category != ThingCategory.Building) return false;
+                if (td.MadeFromStuff && (stuff == null || td.costStuffCount > 0)) return false;
+                if (td.GetStatValueAbstract(StatDefOf.WorkToBuild, stuff) > 0f) return false;
+                var cost = td.CostListAdjusted(stuff, false);
+                return cost == null || cost.Count == 0;
+            }
+            catch { return false; }
+        }
+
+        void PutDownNow(ThingDef def, IntVec3 c, Rot4 rot, ThingDef stuff)
+        {
+            var thing = ThingMaker.MakeThing(def, stuff);
+            thing.SetFactionDirect(pawn.Faction ?? Faction.OfPlayer);
+            GenSpawn.Spawn(thing, c, pawn.Map, rot, WipeMode.VanishOrMoveAside);
+        }
+
+        // a blueprint of hers for something that needs no work (left from before this fix): make it real
+        void FinishFreeBlueprints(Map map)
+        {
+            foreach (var bp in map.listerThings.ThingsInGroup(ThingRequestGroup.Blueprint).OfType<Blueprint_Build>().ToList())
+            {
+                if (bp.Faction != pawn.Faction || bp.Destroyed) continue;
+                var def = bp.def.entityDefToBuild as ThingDef;
+                var stuff = bp.EntityToBuildStuff();
+                if (def == null || !BuildsInstantly(def, stuff)) continue;
+                IntVec3 c = bp.Position; Rot4 rot = bp.Rotation;
+                try
+                {
+                    bp.Destroy(DestroyMode.Vanish);
+                    PutDownNow(def, c, rot, stuff);
+                    WriteLog("[build] the " + def.label + " needs no work: put it down right away");
+                }
+                catch (Exception e) { Log.Warning("[AIPawn] finishing a free blueprint: " + e.Message); }
+            }
+        }
+
+        // the player put one of the same kind close by (moved hers, or placed their own): not a "no"
+        bool SameKindNear(ThingDef def, IntVec3 c, Map map)
+        {
+            foreach (var t in map.listerThings.ThingsOfDef(def))
+                if (t.Faction == pawn.Faction && t.Position.InHorDistOf(c, 8f)) return true;
+            foreach (var t in map.listerThings.ThingsInGroup(ThingRequestGroup.Blueprint).Concat(map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingFrame)))
+                if (t.def.entityDefToBuild == def && t.Faction == pawn.Faction && t.Position.InHorDistOf(c, 8f)) return true;
+            return false;
         }
 
         // she takes back her own plan (moving it somewhere better): that is not the player saying no
@@ -39,16 +92,18 @@ namespace AIPawn
             plannedCheckTick = now;
             var map = pawn?.Map;
             if (map == null) return;
+            FinishFreeBlueprints(map);
             for (int i = planned.Count - 1; i >= 0; i--)
             {
                 var p = planned[i];
                 if (p.mapId != map.uniqueID || now - p.tick > 5 * 60000 || !p.cell.InBounds(map)) { planned.RemoveAt(i); continue; }
                 var things = p.cell.GetThingList(map);
-                if (things.Any(t => t.def == p.def)) { planned.RemoveAt(i); continue; } // built
+                if (things.Any(t => t.def == p.def)) { if (!p.instant) planned.RemoveAt(i); continue; } // built (a spot stays watched)
                 if (things.Any(t => (t is Blueprint || t is Frame) && t.def.entityDefToBuild == p.def)) continue; // still waiting
                 planned.RemoveAt(i);
                 // something else of hers took the spot (a door over a wall plan, a moved plan): not a "no"
                 if (things.Any(t => t.Faction == pawn.Faction && (t is Blueprint || t is Frame || t is Building))) continue;
+                if (SameKindNear(p.def, p.cell, map)) continue; // moved, or the player put their own close by
                 if (dangerActive) continue; // a raid wrecked it: not the player's call
                 if (!PlayerRefused(p.def)) WriteLog("[build] the planned " + p.def.label + " was removed: not planning it again for 2 days");
                 refusedUntil[p.def] = now + RefuseTicks;

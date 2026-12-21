@@ -1354,6 +1354,14 @@ namespace AIPawn
 
         void Place(BuildableDef def, IntVec3 c, Rot4 rot, ThingDef stuff)
         {
+            // spots (butcher spot, crafting spot...) need no work and no materials: like the player's own placing,
+            // they appear at once. A blueprint of one can sit there with nobody ever building it.
+            if (BuildsInstantly(def, stuff))
+            {
+                PutDownNow((ThingDef)def, c, rot, stuff);
+                NotePlanned(def, c, true);
+                return;
+            }
             GenConstruct.PlaceBlueprintForBuild(def, c, pawn.Map, rot, pawn.Faction, stuff);
             NotePlanned(def, c);
         }
@@ -1846,7 +1854,7 @@ namespace AIPawn
                 try { Place(spot, c, Rot4.North, null); butcherCell = c; }
                 catch (Exception e) { Log.Warning("[AIPawn] butcher spot failed: " + e.Message); return false; }
                 Remember("set up a butcher spot by the campfire");
-                WriteLog("[kitchen] planned a butcher spot near " + (fire != null ? "the campfire" : "home"));
+                WriteLog("[kitchen] " + (BuildsInstantly(spot, null) ? "put down" : "planned") + " a butcher spot near " + (fire != null ? "the campfire" : "home"));
                 return true;
             }
             return false;
